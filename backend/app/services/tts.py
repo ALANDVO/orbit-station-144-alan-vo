@@ -77,24 +77,29 @@ class TTSService:
             content = await reference_audio.read()
             f.write(content)
         
-        # Generate output audio using a simple approach:
-        # - Use the reference audio's duration/rate as a basis
-        # - Generate a sine wave note whose frequency could be influenced by reference
-        # - In a full TTS implementation, this would use the reference voice characteristics
+        # Determine sample rate from reference audio if possible,
+        # falling back to 44100 Hz for synthetic generation
+        sample_rate = 44100  # default
+        try:
+            ref_with_wav = wave.open(ref_path, "r")
+            sample_rate = ref_with_wav.getframerate()
+            ref_with_wav.close()
+        except Exception:
+            pass  # keep default 44100
         
         output_filename = f"cloned_{ref_filename}"
         output_path = os.path.join(self.upload_dir, output_filename)
         
-        # Generate audio: a short sine wave based on text length (as a simple proxy)
-        # In production, this would use the reference audio with a TTS model
+        # Generate audio using the reference audio's sample rate
+        # In production, this would use the reference voice with a TTS model
         frequency = 440.0 + (len(text) % 100)  # Simple variation based on text length
-        audio_data = _generate_sine_wave(frequency=frequency, duration=1.0, sample_rate=44100)
+        audio_data = _generate_sine_wave(frequency=frequency, duration=1.0, sample_rate=sample_rate)
         
         # Write the WAV file
-        wav = wave.open(output_path, 'w')
+        wav = wave.open(output_path, "w")
         wav.setnchannels(1)
         wav.setsampwidth(2)
-        wav.setframerate(44100)
+        wav.setframerate(sample_rate)
         wav.writeframes(audio_data)
         wav.close()
         
@@ -126,7 +131,7 @@ class TTSService:
         audio_data = _generate_sine_wave(frequency=frequency, duration=1.5, sample_rate=44100)
         
         # Write the WAV file
-        wav = wave.open(output_path, 'w')
+        wav = wave.open(output_path, "w")
         wav.setnchannels(1)
         wav.setsampwidth(2)
         wav.setframerate(44100)
