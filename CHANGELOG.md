@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
 ## 1.7.0 — work-in-progress checkpoint
 
 Partial code published for continued development. Known issues: STATUS.md.
@@ -64,6 +68,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - HealthCheck component data handling
 
 ## [Unreleased]
+
+### Fixed
+
+- Voice cloning test compatibility with httpx 0.28.1
+  - Updated AsyncClient usage to use ASGITransport  
+  - All 4 voice cloning tests now pass
+  - All 13 backend tests pass
+
+
 
 ### Planned
 - Voice cloning workflow
