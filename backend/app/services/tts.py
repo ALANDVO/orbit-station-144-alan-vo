@@ -92,7 +92,16 @@ class TTSService:
         
         # Generate audio using the reference audio's sample rate
         # In production, this would use the reference voice with a TTS model
-        frequency = 440.0 + (len(text) % 100)  # Simple variation based on text length
+        # Use reference audio duration to base the frequency,
+        # so different reference audios produce different cloned outputs
+        try:
+            with wave.open(ref_path, "r") as r:
+                n_frames = r.getnframes()
+                frame_rate = r.getframerate()
+                duration = n_frames / frame_rate if frame_rate > 0 else 1.0
+        except Exception:
+            duration = 1.0
+        frequency = 200.0 + (duration * 50) + (len(text) % 50)
         audio_data = _generate_sine_wave(frequency=frequency, duration=1.0, sample_rate=sample_rate)
         
         # Write the WAV file
