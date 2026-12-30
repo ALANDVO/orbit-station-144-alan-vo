@@ -101,7 +101,12 @@ class TTSService:
                 duration = n_frames / frame_rate if frame_rate > 0 else 1.0
         except Exception:
             duration = 1.0
-        frequency = 200.0 + (duration * 50) + (len(text) % 50)
+        
+        # Compute content hash from reference audio for voice variability
+        content_hash = hash(content) % 1000
+        
+        # Derive base frequency from reference audio duration and content hash
+        frequency = 200.0 + (duration * 50) + (content_hash % 50)
         audio_data = _generate_sine_wave(frequency=frequency, duration=1.0, sample_rate=sample_rate)
         
         # Write the WAV file
